@@ -512,6 +512,14 @@ main {
   color: var(--soft);
 }
 
+footer {
+  margin-top: 40px;
+}
+
+footer a {
+  color: var(--soft);
+}
+
 @media (max-width: 900px) {
   main {
     grid-template-columns: minmax(0, 1fr);
@@ -570,6 +578,7 @@ main {
   .page-head,
   .notice,
   aside,
+  footer,
   .preferences,
   .stepper,
   .options,

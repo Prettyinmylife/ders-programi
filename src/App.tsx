@@ -158,6 +158,10 @@ export function App() {
           )}
         </div>
       </main>
+
+      <footer>
+        <a href="https://github.com/Prettyinmylife/ders-programi">Kaynak kod</a>
+      </footer>
     </>
   )
 }
