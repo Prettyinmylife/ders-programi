@@ -9,6 +9,7 @@ Derslerini ve şubelerini yazınca çakışmayan bütün haftalık programları 
 Altı ders ve her birinin iki üç şubesi varken elle denenecek yüzlerce birleşim çıkıyor. Burada saatler okulun
 listesindeki gibi yazılıyor (`Pzt 09:00-11:50, Çar 13:00-13:50`), sayfa çakışmayanları bulup sıralıyor.
 
+- Ders listesini Excel'den kopyalayıp toplu yapıştırabilirsin. Okunamayan satırlar ayrıca gösterilir.
 - Boş kalmasını istediğin günü, en erken ders saatini ve neyin önce geldiğini (az gün, az boşluk) seçebilirsin.
 - Şubesi baştan belli olan dersi sabitleyebilirsin; diğer şubeleri silmen gerekmez.
 - Dersler sığmıyorsa hangilerinin birlikte alınamadığını söyler.
