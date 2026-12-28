@@ -10,6 +10,7 @@ Altı ders ve her birinin iki üç şubesi varken elle denenecek yüzlerce birle
 listesindeki gibi yazılıyor (`Pzt 09:00-11:50, Çar 13:00-13:50`), sayfa çakışmayanları bulup sıralıyor.
 
 - Boş kalmasını istediğin günü, en erken ders saatini ve neyin önce geldiğini (az gün, az boşluk) seçebilirsin.
+- Şubesi baştan belli olan dersi sabitleyebilirsin; diğer şubeleri silmen gerekmez.
 - Dersler sığmıyorsa hangilerinin birlikte alınamadığını söyler.
 - Listeyi bağlantı olarak paylaşabilir, programı yazdırabilir ya da takvim uygulamasına (`.ics`) aktarabilirsin.
 - Sunucu yok. Dersler tarayıcıda saklanır, bağlantıdaki veri de adresin `#` işaretinden sonraki kısmındadır;

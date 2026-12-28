@@ -3,17 +3,11 @@ import { CourseList } from './components/CourseList'
 import { ExportBar } from './components/ExportBar'
 import { PreferenceBar } from './components/PreferenceBar'
 import { MiniWeek, WeekGrid, type GridClass, type GridRange } from './components/WeekGrid'
-import type { Course, Plan } from './lib/plan'
+import type { Plan } from './lib/plan'
+import { courseHues, readyCourses, withoutPins, type ReadyCourse } from './lib/ready'
 import { findConflict, isFeasible, solve, type SolverCourse, type Timetable } from './lib/solver'
-import { DAYS, formatDuration, formatTime, parseMeetings, type Meeting } from './lib/time'
+import { DAYS, formatDuration, formatTime, type Meeting } from './lib/time'
 import { usePlan } from './usePlan'
-
-interface ReadyCourse extends SolverCourse {
-  id: string
-  hue: number
-  sectionIds: string[]
-  sectionNames: string[]
-}
 
 export function App() {
   const { plan, isSample, isShared, brokenLink, change, adoptShared, leaveLink } = usePlan()
@@ -22,7 +16,7 @@ export function App() {
   // Typing stays quick on long lists: the search runs on a copy that may lag a moment behind.
   const deferred = useDeferredValue(plan)
   const hues = useMemo(() => courseHues(plan.courses), [plan.courses])
-  const ready = useMemo(() => readyCourses(deferred), [deferred])
+  const ready = useMemo(() => readyCourses(deferred.courses), [deferred.courses])
   const solution = useMemo(() => solve(ready, deferred.preferences), [ready, deferred.preferences])
   const range = useMemo(() => gridRange(ready), [ready])
 
@@ -102,7 +96,16 @@ export function App() {
             </div>
           )}
 
-          {ready.length > 0 && !timetable && <Conflict courses={ready} />}
+          {ready.length > 0 &&
+            !timetable &&
+            (isFeasible(readyCourses(withoutPins(deferred.courses))) ? (
+              <PinConflict
+                courses={ready}
+                onUnpin={() => update({ ...plan, courses: withoutPins(plan.courses) })}
+              />
+            ) : (
+              <Conflict courses={ready} />
+            ))}
 
           {timetable && (
             <>
@@ -182,13 +185,22 @@ function Facts({ timetable }: { timetable: Timetable }) {
   )
 }
 
+function PinConflict({ courses, onUnpin }: { courses: ReadyCourse[]; onUnpin: () => void }) {
+  const group = findConflict(courses).map((index) => courses[index]!)
+  return (
+    <div className="empty" role="status">
+      <h2>Sabitlediğin şubelerle program çıkmıyor</h2>
+      <p>
+        {names(group)} bu şubelerle birlikte alınamıyor. Sabitlemeleri kaldırırsan derslerin hepsi sığıyor.
+      </p>
+      <button onClick={onUnpin}>Sabitlemeleri kaldır</button>
+    </div>
+  )
+}
+
 function Conflict({ courses }: { courses: ReadyCourse[] }) {
   const group = findConflict(courses).map((index) => courses[index]!)
   const removable = group.filter((course) => isFeasible(courses.filter((other) => other !== course)))
-  const names = (list: ReadyCourse[]) =>
-    new Intl.ListFormat('tr', { type: 'conjunction' }).format(
-      list.map((course) => course.name || 'Adsız ders'),
-    )
   return (
     <div className="empty" role="status">
       <h2>Bu dersler aynı döneme sığmıyor</h2>
@@ -202,32 +214,10 @@ function Conflict({ courses }: { courses: ReadyCourse[] }) {
   )
 }
 
-/** Evenly spread hues that stay apart for neighbours in the list. */
-function courseHues(courses: Course[]): Map<string, number> {
-  return new Map(courses.map((course, index) => [course.id, Math.round(75 + index * 137.5) % 360]))
-}
-
-/** Courses that take part in the search; sections with missing or wrong times are left out. */
-function readyCourses(plan: Plan): ReadyCourse[] {
-  const hues = courseHues(plan.courses)
-  return plan.courses.flatMap((course) => {
-    if (!course.included) return []
-    const valid = course.sections.flatMap((section) => {
-      const { meetings } = parseMeetings(section.times)
-      return meetings ? [{ section, meetings }] : []
-    })
-    if (valid.length === 0) return []
-    return [
-      {
-        id: course.id,
-        name: course.name,
-        hue: hues.get(course.id)!,
-        sections: valid.map(({ meetings }) => meetings),
-        sectionIds: valid.map(({ section }) => section.id),
-        sectionNames: valid.map(({ section }) => section.name),
-      },
-    ]
-  })
+function names(courses: ReadyCourse[]): string {
+  return new Intl.ListFormat('tr', { type: 'conjunction' }).format(
+    courses.map((course) => course.name || 'Adsız ders'),
+  )
 }
 
 /** One range for every timetable, so the grid does not jump while stepping through them. */

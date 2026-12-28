@@ -77,11 +77,14 @@ export function CourseList({ courses, hues, chosen, onChange }: Props) {
               {course.sections.map((section) => {
                 const error = section.times.trim() ? parseMeetings(section.times).error : undefined
                 const errorId = `error-${section.id}`
+                const pinned = course.pinned === section.id
+                const classes = [
+                  'section',
+                  chosen.get(course.id) === section.id && 'section-chosen',
+                  course.pinned !== null && !pinned && 'section-aside',
+                ]
                 return (
-                  <div
-                    key={section.id}
-                    className={chosen.get(course.id) === section.id ? 'section section-chosen' : 'section'}
-                  >
+                  <div key={section.id} className={classes.filter(Boolean).join(' ')}>
                     <input
                       className="section-name"
                       value={section.name}
@@ -104,9 +107,23 @@ export function CourseList({ courses, hues, chosen, onChange }: Props) {
                       maxLength={200}
                     />
                     <button
+                      className="quiet pin"
+                      onClick={() => update(course.id, { pinned: pinned ? null : section.id })}
+                      aria-pressed={pinned}
+                      aria-label={`${section.name}. şubeyi sabitle`}
+                      title={pinned ? 'Sabitlemeyi kaldır' : 'Yalnız bu şubeyi kullan'}
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M5 1.5h6v1.4l-1 .8v3.4l2 1.9v1.4H8.7v4L8 15.5l-.7-1.1v-4H4V9l2-1.9V3.7l-1-.8z" />
+                      </svg>
+                    </button>
+                    <button
                       className="quiet"
                       onClick={() =>
-                        update(course.id, { sections: course.sections.filter((other) => other !== section) })
+                        update(course.id, {
+                          sections: course.sections.filter((other) => other !== section),
+                          pinned: pinned ? null : course.pinned,
+                        })
                       }
                       aria-label={`${section.name}. şubeyi sil`}
                     >
