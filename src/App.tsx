@@ -1,8 +1,10 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { CourseList } from './components/CourseList'
 import { ExportBar } from './components/ExportBar'
+import { PasteBox } from './components/PasteBox'
 import { PreferenceBar } from './components/PreferenceBar'
 import { MiniWeek, WeekGrid, type GridClass, type GridRange } from './components/WeekGrid'
+import { mergeCourses } from './lib/paste'
 import type { Plan } from './lib/plan'
 import { courseHues, readyCourses, withoutPins, type ReadyCourse } from './lib/ready'
 import { findConflict, isFeasible, solve, type SolverCourse, type Timetable } from './lib/solver'
@@ -77,6 +79,11 @@ export function App() {
             hues={hues}
             chosen={chosen}
             onChange={(courses) => update({ ...plan, courses })}
+          />
+          <PasteBox
+            onAdd={(pasted) =>
+              update({ ...plan, courses: mergeCourses(isSample ? [] : plan.courses, pasted) })
+            }
           />
         </aside>
 

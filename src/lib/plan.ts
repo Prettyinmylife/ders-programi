@@ -57,9 +57,9 @@ export function samplePlan(): Plan {
   }
 }
 
-const MAX_COURSES = 40
-const MAX_SECTIONS = 40
-const MAX_TEXT = 200
+export const MAX_COURSES = 40
+export const MAX_SECTIONS = 40
+export const MAX_TEXT = 200
 
 /** Shared links and stored data come from outside, so every field is checked before it is used. */
 export function readPlan(value: unknown): Plan | null {
