@@ -1,13 +1,14 @@
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f3f5f7, #10161c);
-  --sheet: light-dark(#ffffff, #18212a);
-  --ink: light-dark(#14222e, #e6ecf1);
-  --soft: light-dark(#56656f, #9aabb8);
-  --line: light-dark(#d5dce1, #2b3843);
-  --action: light-dark(#16324a, #ffd166);
-  --on-action: light-dark(#ffffff, #14222e);
-  --warn: light-dark(#a3341c, #ff9b85);
+  /* Dark on screen; the light half of each pair is for paper. */
+  color-scheme: dark;
+  --paper: light-dark(#ffffff, #0a0a0b);
+  --sheet: light-dark(#ffffff, #131315);
+  --ink: light-dark(#111113, #ececee);
+  --soft: light-dark(#55555c, #929299);
+  --line: light-dark(#cfcfd4, #29292d);
+  --action: light-dark(#111113, #ececee);
+  --on-action: light-dark(#ffffff, #111113);
+  --warn: light-dark(#b3131f, #ea5560);
   font-family: Barlow, sans-serif;
   font-size: 16px;
   line-height: 1.4;
@@ -111,7 +112,8 @@ button:disabled {
   margin-bottom: 20px;
   padding: 10px 14px;
   border-radius: 6px;
-  background: light-dark(#fff1cf, #3a3118);
+  border: 1px solid var(--line);
+  background: var(--sheet);
 }
 
 .notice p {
@@ -158,13 +160,13 @@ main {
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 2px solid oklch(0.55 0.12 var(--hue));
+  border: 2px solid oklch(0.5 0.08 var(--hue));
   border-radius: 4px;
   cursor: pointer;
 }
 
 .course-head input[type='checkbox']:checked {
-  background: oklch(0.55 0.12 var(--hue));
+  background: oklch(0.5 0.08 var(--hue));
 }
 
 .course-head input[type='checkbox']:checked::before {
@@ -224,7 +226,7 @@ main {
 
 .section-chosen .section-name {
   border-color: transparent;
-  background: light-dark(oklch(0.87 0.08 var(--hue)), oklch(0.42 0.08 var(--hue)));
+  background: light-dark(oklch(0.87 0.08 var(--hue)), oklch(0.38 0.065 var(--hue)));
 }
 
 .section-aside > input {
@@ -475,8 +477,8 @@ main {
   font:
     500 0.875rem / 1.2 'Barlow Semi Condensed',
     sans-serif;
-  color: light-dark(oklch(0.3 0.06 var(--hue)), oklch(0.96 0.02 var(--hue)));
-  background: light-dark(oklch(0.87 0.08 var(--hue)), oklch(0.42 0.08 var(--hue)));
+  color: light-dark(oklch(0.3 0.06 var(--hue)), oklch(0.94 0.02 var(--hue)));
+  background: light-dark(oklch(0.87 0.08 var(--hue)), oklch(0.33 0.055 var(--hue)));
 }
 
 .block strong,
@@ -537,7 +539,7 @@ main {
   position: absolute;
   inset-inline: 0;
   border-radius: 1px;
-  background: light-dark(oklch(0.72 0.12 var(--hue)), oklch(0.6 0.12 var(--hue)));
+  background: light-dark(oklch(0.72 0.12 var(--hue)), oklch(0.5 0.075 var(--hue)));
 }
 
 .export {
@@ -639,6 +641,10 @@ footer a {
 }
 
 @media print {
+  :root {
+    color-scheme: light;
+  }
+
   body {
     padding: 0;
   }
