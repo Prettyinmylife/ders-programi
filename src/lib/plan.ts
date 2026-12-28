@@ -10,6 +10,8 @@ export interface Course {
   id: string
   name: string
   included: boolean
+  /** Id of the only section the search may use, or null to try them all. */
+  pinned: string | null
   sections: Section[]
 }
 
@@ -32,7 +34,13 @@ export function newSection(index: number, times = ''): Section {
 }
 
 export function newCourse(name = '', times: string[] = ['']): Course {
-  return { id: newId(), name, included: true, sections: times.map((text, index) => newSection(index, text)) }
+  return {
+    id: newId(),
+    name,
+    included: true,
+    pinned: null,
+    sections: times.map((text, index) => newSection(index, text)),
+  }
 }
 
 export function samplePlan(): Plan {
@@ -62,7 +70,9 @@ export function readPlan(value: unknown): Plan | null {
       .slice(0, MAX_SECTIONS)
       .filter(isRecord)
       .map((section) => ({ id: newId(), name: text(section.name), times: text(section.times) }))
-    return { id: newId(), name: text(course.name), included: course.included !== false, sections }
+    // Ids are made anew, so the pinned section travels as its position in the list.
+    const pinned = sections[typeof course.pinned === 'number' ? course.pinned : -1]?.id ?? null
+    return { id: newId(), name: text(course.name), included: course.included !== false, pinned, sections }
   })
   if (courses.includes(null)) return null
   const { freeDays, earliest, priority } = value.preferences
@@ -76,16 +86,24 @@ export function readPlan(value: unknown): Plan | null {
   }
 }
 
-export function encodePlan(plan: Plan): string {
-  const compact = {
+/** The form that is stored and shared; `readPlan` turns it back into a plan. */
+export function writePlan(plan: Plan): unknown {
+  return {
     preferences: plan.preferences,
-    courses: plan.courses.map(({ name, included, sections }) => ({
-      name,
-      included,
-      sections: sections.map((section) => ({ name: section.name, times: section.times })),
-    })),
+    courses: plan.courses.map(({ name, included, pinned, sections }) => {
+      const position = sections.findIndex((section) => section.id === pinned)
+      return {
+        name,
+        included,
+        ...(position >= 0 && { pinned: position }),
+        sections: sections.map((section) => ({ name: section.name, times: section.times })),
+      }
+    }),
   }
-  const bytes = new TextEncoder().encode(JSON.stringify(compact))
+}
+
+export function encodePlan(plan: Plan): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(writePlan(plan)))
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
 }

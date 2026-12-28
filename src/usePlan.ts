@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { decodePlan, readPlan, samplePlan, type Plan } from './lib/plan'
+import { decodePlan, readPlan, samplePlan, writePlan, type Plan } from './lib/plan'
 
 const STORAGE_KEY = 'ders-programi'
 const LINK_PREFIX = '#p='
@@ -24,7 +24,7 @@ export function usePlan() {
   const save = (plan: Plan) => {
     setStored(plan)
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(plan))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(writePlan(plan)))
     } catch {
       // Storage can be full or switched off; the page still works for this visit.
     }
